@@ -1,0 +1,1468 @@
+# Referee App - 任务列表
+
+## 任务说明
+
+本文档将项目拆分为可执行的原子任务，每个任务包含明确的文件路径、需求引用和实现提示。
+
+**任务状态：**
+- `[ ]` - 待开始
+- `[-]` - 进行中
+- `[x]` - 已完成
+
+---
+
+## 迭代 1（MVP 核心功能）
+
+### 任务 1.1：项目初始化和基础配置
+
+**状态：** `[x]`
+
+**描述：** 初始化 Flutter 项目，配置 Supabase 集成，设置项目基础结构
+
+**相关文件：**
+- `lib/main.dart`
+- `lib/app.dart`
+- `lib/config/supabase_config.dart`
+- `lib/config/app_config.dart`
+- `pubspec.yaml`
+
+**需求引用：** FR-001, 技术架构
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 开发工程师
+
+Task: 初始化 Flutter 项目并配置 Supabase 集成
+- 创建 Flutter 项目结构
+- 添加必要的依赖包（supabase_flutter, provider, go_router 等）
+- 配置 Supabase 连接（创建 config/supabase_config.dart）
+- 设置环境变量管理（创建 config/app_config.dart）
+- 配置应用入口文件（main.dart 和 app.dart）
+- 参考设计文档第 5.1 章的 Supabase 集成配置
+
+Restrictions:
+- 不要硬编码 Supabase URL 和 Key，使用环境变量
+- 确保所有依赖版本兼容
+- 遵循 Flutter 项目结构规范（参考设计文档第 4.1 章）
+
+_Leverage:
+- 设计文档：数据库设计章节（第 3 章）
+- 设计文档：API 集成设计章节（第 5 章）
+- Flutter 官方文档：https://flutter.dev/docs
+- Supabase Flutter SDK 文档：https://supabase.com/docs/guides/flutter
+
+_Requirements:
+- FR-001: 用户认证系统
+- 技术架构：前端框架 Flutter，后端服务 Supabase
+
+Success:
+- 项目成功运行，无编译错误
+- Supabase 连接配置正确
+- 环境变量管理正常
+- 项目结构符合设计文档规范
+```
+
+---
+
+### 任务 1.2：数据库表结构和 RLS 策略
+
+**状态：** `[ ]`
+
+**描述：** 在 Supabase 中创建所有数据库表，配置 RLS 策略和触发器
+
+**相关文件：**
+- `database/schema.sql`（SQL 脚本）
+- `database/triggers.sql`（触发器脚本）
+
+**需求引用：** FR-001, FR-002, FR-003, FR-004, FR-005, 安全设计
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: 数据库架构师
+
+Task: 在 Supabase 中创建数据库表结构并配置 RLS 策略
+- 创建 users 表（扩展 Supabase Auth）
+- 创建 referees 表（裁判资料）
+- 创建 availability_periods 表（可用时间段）
+- 创建 matches 表（比赛信息）
+- 创建 match_assignments 表（比赛指派）
+- 创建 notifications 表（应用内通知）
+- 为所有表配置 RLS 策略（参考设计文档第 3.2 章）
+- 创建触发器（自动更新时间戳、创建通知）
+
+Restrictions:
+- 必须在 Supabase Dashboard 的 SQL Editor 中执行 SQL
+- 所有表必须启用 RLS
+- RLS 策略必须基于 user_role 区分管理员和裁判权限
+- 注意外键约束和级联删除
+
+_Leverage:
+- 设计文档：数据库设计章节（第 3 章）
+- 设计文档：安全设计章节（第 6 章）
+- Supabase RLS 文档：https://supabase.com/docs/guides/auth/row-level-security
+
+_Requirements:
+- FR-001: 用户认证系统（users 表）
+- FR-002: 裁判资料管理（referees 表）
+- FR-003: 可用时间申报系统（availability_periods 表）
+- FR-004: 比赛管理系统（matches 表）
+- FR-005: 裁判指派功能（match_assignments 表）
+- 安全需求：数据库层面的权限控制
+
+Success:
+- 所有表创建成功，无错误
+- RLS 策略正确配置，权限控制有效
+- 触发器正常工作
+- 数据库关系正确建立
+```
+
+---
+
+### 任务 1.3：数据模型定义
+
+**状态：** `[ ]`
+
+**描述：** 创建 Dart 数据模型类，对应数据库表结构
+
+**相关文件：**
+- `lib/models/user.dart`
+- `lib/models/referee.dart`
+- `lib/models/availability_period.dart`
+- `lib/models/match.dart`
+- `lib/models/match_assignment.dart`
+- `lib/models/notification.dart`
+
+**需求引用：** 数据模型设计
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 开发工程师
+
+Task: 创建数据模型类，对应数据库表结构
+- 创建 User 模型（对应 users 表）
+- 创建 Referee 模型（对应 referees 表）
+- 创建 AvailabilityPeriod 模型（对应 availability_periods 表）
+- 创建 Match 模型（对应 matches 表）
+- 创建 MatchAssignment 模型（对应 match_assignments 表）
+- 创建 Notification 模型（对应 notifications 表）
+- 每个模型包含 fromJson 和 toJson 方法
+- 参考设计文档第 3.2 章的数据表结构
+
+Restrictions:
+- 使用 Dart 类而不是 Map
+- 字段类型必须与数据库字段类型匹配
+- 处理 null 安全（使用 Dart null safety）
+- 添加必要的验证方法
+
+_Leverage:
+- 设计文档：数据库设计章节（第 3.2 章）
+- Flutter JSON 序列化最佳实践
+
+_Requirements:
+- 数据模型必须与数据库表结构一致
+
+Success:
+- 所有模型类创建完成
+- fromJson 和 toJson 方法正常工作
+- 模型能够正确序列化和反序列化
+```
+
+---
+
+### 任务 1.4：认证服务实现
+
+**状态：** `[ ]`
+
+**描述：** 实现用户注册、登录、登出功能
+
+**相关文件：**
+- `lib/services/auth_service.dart`
+- `lib/providers/auth_provider.dart`
+- `lib/utils/error_handler.dart`
+
+**需求引用：** US-001, FR-001
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 后端集成工程师
+
+Task: 实现用户认证服务
+- 创建 AuthService 类，封装 Supabase Auth 操作
+- 实现注册功能（signUp）- 邮箱注册，创建用户记录并设置角色
+- 实现登录功能（signIn）- 邮箱密码登录
+- 实现登出功能（signOut）
+- 创建 AuthProvider（状态管理）- 管理当前用户状态
+- 实现错误处理（参考设计文档第 5.2 章）
+- 参考设计文档第 5.1.2 章的认证服务实现示例
+
+Restrictions:
+- MVP 阶段只支持邮箱注册（不支持手机号）
+- 注册时必须在 users 表中创建角色记录
+- 使用 Provider 进行状态管理
+- 错误信息必须用户友好（中文）
+
+_Leverage:
+- 设计文档：API 集成设计章节（第 5.1.2 章）
+- 设计文档：错误处理策略章节（第 5.2 章）
+- Supabase Auth 文档：https://supabase.com/docs/guides/auth
+
+_Requirements:
+- US-001: 裁判注册和登录
+- FR-001: 用户认证系统
+
+Success:
+- 用户可以通过邮箱注册和登录
+- 登录状态正确保存
+- 注册时用户角色正确设置
+- 错误提示清晰友好
+```
+
+---
+
+### 任务 1.5：登录和注册页面
+
+**状态：** `[ ]`
+
+**描述：** 创建用户登录和注册界面
+
+**相关文件：**
+- `lib/screens/auth/login_screen.dart`
+- `lib/screens/auth/register_screen.dart`
+- `lib/widgets/common/form_input.dart`
+
+**需求引用：** US-001, FR-001
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 创建登录和注册页面
+- 创建 LoginScreen（登录页面）
+  - 邮箱输入框（带验证）
+  - 密码输入框（带显示/隐藏）
+  - 登录按钮
+  - 错误提示显示
+- 创建 RegisterScreen（注册页面）
+  - 邮箱输入框（带验证）
+  - 密码输入框（带确认密码）
+  - 角色选择（裁判/管理员）
+  - 注册按钮
+  - 表单验证
+- 创建通用表单输入组件（FormInput）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4 章的 UI/UX 设计
+
+Restrictions:
+- 表单必须包含输入验证（邮箱格式、密码长度等）
+- 密码最小长度 8 位
+- 注册页面必须有角色选择（裁判/管理员）
+- UI 必须支持中文
+- 遵循三步操作原则（简单明了）
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4 章）
+- Material Design 3 组件库
+- 表单验证工具：lib/utils/validators.dart
+
+_Requirements:
+- US-001: 裁判注册和登录
+- FR-001: 用户认证系统
+- 可用性需求：表单输入字段应有默认提示与校验机制
+
+Success:
+- 登录和注册页面正常显示
+- 表单验证正常工作
+- 用户可以通过界面注册和登录
+- UI 符合 Material Design 3 规范
+- 错误提示清晰友好
+```
+
+---
+
+### 任务 1.6：路由配置
+
+**状态：** `[ ]`
+
+**描述：** 配置应用路由，实现路由守卫和角色区分
+
+**相关文件：**
+- `lib/config/router_config.dart`
+- `lib/app.dart`（更新路由配置）
+
+**需求引用：** 路由管理
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 架构师
+
+Task: 配置应用路由和路由守卫
+- 使用 GoRouter 配置路由
+- 设置路由守卫（未登录跳转登录页）
+- 根据用户角色（裁判/管理员）跳转到不同主页
+- 配置所有主要路由（登录、注册、裁判端页面、管理员端页面）
+- 参考设计文档第 4.3 章的路由管理
+
+Restrictions:
+- 未登录用户只能访问登录和注册页面
+- 已登录用户不能访问登录和注册页面
+- 裁判和管理员看到不同的主页
+- 支持深度链接
+
+_Leverage:
+- 设计文档：路由管理章节（第 4.3 章）
+- GoRouter 文档：https://pub.dev/packages/go_router
+
+_Requirements:
+- 路由必须根据认证状态和角色进行控制
+
+Success:
+- 路由配置正确
+- 路由守卫正常工作
+- 角色区分正确
+- 页面跳转流畅
+```
+
+---
+
+### 任务 1.7：裁判资料管理服务
+
+**状态：** `[ ]`
+
+**描述：** 实现裁判资料的 CRUD 操作
+
+**相关文件：**
+- `lib/services/referee_service.dart`
+- `lib/providers/referee_provider.dart`
+
+**需求引用：** US-002, FR-002
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 后端集成工程师
+
+Task: 实现裁判资料管理服务
+- 创建 RefereeService 类，封装裁判资料 CRUD 操作
+- 实现创建裁判资料（createRefereeProfile）
+- 实现更新裁判资料（updateRefereeProfile）
+- 实现获取裁判资料（getRefereeProfile）
+- 创建 RefereeProvider（状态管理）- 管理裁判资料状态
+- 使用 Supabase 客户端进行数据库操作
+- 参考设计文档第 5.1.3 章的数据服务实现示例
+
+Restrictions:
+- 裁判只能创建和更新自己的资料
+- 管理员可以查看所有裁判资料
+- 使用 RLS 策略确保数据安全
+- 必须处理错误情况
+
+_Leverage:
+- 设计文档：数据库设计章节（referees 表）
+- 设计文档：API 集成设计章节（第 5.1.3 章）
+- Supabase Flutter SDK 文档
+
+_Requirements:
+- US-002: 裁判个人资料管理
+- FR-002: 裁判资料管理
+
+Success:
+- 裁判可以创建和更新自己的资料
+- 管理员可以查看所有裁判资料
+- 数据正确保存到数据库
+- 错误处理完善
+```
+
+---
+
+### 任务 1.8：裁判资料页面
+
+**状态：** `[ ]`
+
+**描述：** 创建裁判资料展示和编辑页面
+
+**相关文件：**
+- `lib/screens/referee/profile_screen.dart`
+- `lib/widgets/common/form_input.dart`（复用）
+
+**需求引用：** US-002, FR-002
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 创建裁判资料页面
+- 创建 ProfileScreen（裁判资料页面）
+  - 显示当前裁判资料（姓名、级别、联系方式、执法等级、偏好区域）
+  - 编辑按钮（进入编辑模式）
+  - 表单验证（所有字段）
+  - 保存按钮
+  - 偏好区域选择器（上海市各个区）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4 章的 UI/UX 设计
+
+Restrictions:
+- 表单必须包含输入验证
+- 偏好区域必须从预设列表选择（上海市各个区）
+- UI 必须支持中文
+- 支持暗色模式和字体大小调节（如果已实现主题）
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4 章）
+- 表单验证工具：lib/utils/validators.dart
+- Material Design 3 组件库
+
+_Requirements:
+- US-002: 裁判个人资料管理
+- FR-002: 裁判资料管理
+- 可用性需求：表单输入字段应有默认提示与校验机制
+
+Success:
+- 裁判资料页面正常显示
+- 裁判可以编辑和保存自己的资料
+- 表单验证正常工作
+- UI 符合设计规范
+```
+
+---
+
+### 任务 1.9：可用时间申报服务
+
+**状态：** `[ ]`
+
+**描述：** 实现可用时间段的 CRUD 操作
+
+**相关文件：**
+- `lib/services/availability_service.dart`
+- `lib/providers/availability_provider.dart`
+
+**需求引用：** US-003, FR-003
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 后端集成工程师
+
+Task: 实现可用时间申报服务
+- 创建 AvailabilityService 类，封装可用时间段 CRUD 操作
+- 实现添加可用时间段（addAvailabilityPeriod）
+- 实现删除可用时间段（deleteAvailabilityPeriod）
+- 实现获取裁判的可用时间段列表（getAvailabilityPeriods）
+- 实现获取所有裁判的可用时间（供管理员使用）
+- 创建 AvailabilityProvider（状态管理）
+- 参考设计文档第 3.2.3 章的 availability_periods 表结构
+
+Restrictions:
+- 裁判只能管理自己的可用时间
+- 管理员可以查看所有裁判的可用时间
+- 时间段必须有开始时间和结束时间，且结束时间必须大于开始时间
+- 必须处理时间冲突（可选，MVP 阶段可以简化）
+
+_Leverage:
+- 设计文档：数据库设计章节（availability_periods 表）
+- Supabase Flutter SDK 文档
+
+_Requirements:
+- US-003: 可用时间申报
+- FR-003: 可用时间申报系统
+
+Success:
+- 裁判可以添加和删除可用时间段
+- 管理员可以查看所有裁判的可用时间
+- 数据正确保存到数据库
+- 错误处理完善
+```
+
+---
+
+### 任务 1.10：可用时间申报页面
+
+**状态：** `[ ]`
+
+**描述：** 创建可用时间申报界面
+
+**相关文件：**
+- `lib/screens/referee/availability_screen.dart`
+- `lib/widgets/referee/availability_item.dart`
+
+**需求引用：** US-003, FR-003
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 创建可用时间申报页面
+- 创建 AvailabilityScreen（可用时间申报页面）
+  - 显示已添加的可用时间段列表
+  - 添加时间段按钮
+  - 时间段选择器（开始时间 + 结束时间）
+  - 删除时间段按钮
+- 创建 AvailabilityItem 组件（显示单个时间段）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4 章的 UI/UX 设计
+
+Restrictions:
+- 时间段选择器必须支持日期和时间选择
+- 结束时间必须大于开始时间（表单验证）
+- 支持添加多个不连续的时间段
+- UI 必须支持中文
+- 列表使用 ListView.builder 进行优化
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4 章）
+- Material Design 3 日期时间选择器
+- Flutter 性能优化最佳实践
+
+_Requirements:
+- US-003: 可用时间申报
+- FR-003: 可用时间申报系统
+
+Success:
+- 可用时间申报页面正常显示
+- 裁判可以添加和删除可用时间段
+- 表单验证正常工作
+- UI 符合设计规范
+- 性能良好（列表流畅滚动）
+```
+
+---
+
+### 任务 1.11：比赛管理服务
+
+**状态：** `[ ]`
+
+**描述：** 实现比赛信息的 CRUD 操作（仅管理员）
+
+**相关文件：**
+- `lib/services/match_service.dart`
+- `lib/providers/match_provider.dart`
+
+**需求引用：** US-007, FR-004
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 后端集成工程师
+
+Task: 实现比赛管理服务
+- 创建 MatchService 类，封装比赛 CRUD 操作
+- 实现创建比赛（createMatch）- 仅管理员
+- 实现更新比赛（updateMatch）- 仅管理员
+- 实现删除比赛（deleteMatch）- 仅管理员
+- 实现获取比赛列表（getMatches）
+  - 管理员：获取所有比赛
+  - 裁判：获取自己被指派的比赛
+- 实现获取单个比赛详情（getMatch）
+- 创建 MatchProvider（状态管理）
+- 参考设计文档第 3.2.4 章的 matches 表结构
+
+Restrictions:
+- 只有管理员可以创建、编辑、删除比赛
+- 裁判只能查看自己被指派的比赛（通过 RLS 策略）
+- 必须处理错误情况
+- 使用事务确保数据一致性
+
+_Leverage:
+- 设计文档：数据库设计章节（matches 表）
+- 设计文档：API 集成设计章节（第 5.1.3 章）
+- Supabase Flutter SDK 文档
+
+_Requirements:
+- US-007: 比赛管理（创建/删除/更改）
+- FR-004: 比赛管理系统
+
+Success:
+- 管理员可以创建、编辑、删除比赛
+- 比赛数据正确保存到数据库
+- 权限控制正确（RLS 策略生效）
+- 错误处理完善
+```
+
+---
+
+### 任务 1.12：比赛管理页面（管理员端）
+
+**状态：** `[ ]`
+
+**描述：** 创建比赛列表、创建和编辑页面（管理员端）
+
+**相关文件：**
+- `lib/screens/admin/match_list_screen.dart`
+- `lib/screens/admin/match_create_screen.dart`
+- `lib/screens/admin/match_edit_screen.dart`
+- `lib/widgets/admin/match_card.dart`
+
+**需求引用：** US-007, FR-004
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 创建比赛管理页面（管理员端）
+- 创建 MatchListScreen（比赛列表页面）
+  - 显示所有比赛列表
+  - 创建比赛按钮
+  - 比赛卡片（显示比赛时间、地点、队伍等）
+  - 编辑和删除按钮
+- 创建 MatchCreateScreen（创建比赛页面）
+  - 表单字段：比赛时间、地点、参赛队伍、比赛类型、所需裁判人数
+  - 表单验证
+  - 保存按钮
+- 创建 MatchEditScreen（编辑比赛页面）- 复用创建页面的表单组件
+- 创建 MatchCard 组件（显示单个比赛信息）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4 章的 UI/UX 设计
+
+Restrictions:
+- 只有管理员可以看到这些页面
+- 表单必须包含输入验证
+- 比赛时间必须使用日期时间选择器
+- UI 必须支持中文
+- 列表使用 ListView.builder 进行优化
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4 章）
+- 表单验证工具：lib/utils/validators.dart
+- Material Design 3 组件库
+
+_Requirements:
+- US-007: 比赛管理（创建/删除/更改）
+- FR-004: 比赛管理系统
+- 可用性需求：表单输入字段应有默认提示与校验机制
+
+Success:
+- 比赛管理页面正常显示
+- 管理员可以创建、编辑、删除比赛
+- 表单验证正常工作
+- UI 符合设计规范
+- 性能良好（列表流畅滚动）
+```
+
+---
+
+### 任务 1.13：裁判指派服务
+
+**状态：** `[ ]`
+
+**描述：** 实现裁判指派功能（管理员可以为比赛指派裁判）
+
+**相关文件：**
+- `lib/services/assignment_service.dart`
+- `lib/providers/assignment_provider.dart`
+
+**需求引用：** US-009, FR-005
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 后端集成工程师
+
+Task: 实现裁判指派服务
+- 创建 AssignmentService 类，封装裁判指派操作
+- 实现为比赛指派裁判（assignReferee）- 仅管理员
+- 实现获取比赛的可用裁判列表（getAvailableReferees）
+  - 根据比赛时间筛选可用时间重叠的裁判
+  - 显示裁判的关键信息（姓名、级别、偏好区域）
+- 实现获取比赛的指派列表（getMatchAssignments）
+- 实现获取裁判的指派列表（getRefereeAssignments）
+- 创建 AssignmentProvider（状态管理）
+- 参考设计文档第 3.2.5 章的 match_assignments 表结构
+
+Restrictions:
+- 只有管理员可以指派裁判
+- MVP 阶段：手动筛选，显示可用时间重叠的裁判列表
+- 必须防止重复指派（数据库 UNIQUE 约束）
+- 指派时自动创建通知（通过数据库触发器）
+
+_Leverage:
+- 设计文档：数据库设计章节（match_assignments 表）
+- 设计文档：数据库设计章节（触发器）
+- Supabase Flutter SDK 文档
+
+_Requirements:
+- US-009: 裁判指派
+- FR-005: 裁判指派功能
+
+Success:
+- 管理员可以为比赛指派裁判
+- 可以查看可用时间重叠的裁判列表
+- 指派信息正确保存到数据库
+- 指派后自动创建通知（通过触发器）
+- 错误处理完善
+```
+
+---
+
+### 任务 1.14：裁判指派页面（管理员端）
+
+**状态：** `[ ]`
+
+**描述：** 创建裁判指派界面（管理员为比赛选择裁判）
+
+**相关文件：**
+- `lib/screens/admin/assignment_screen.dart`
+- `lib/widgets/admin/referee_card.dart`
+
+**需求引用：** US-009, FR-005
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 创建裁判指派页面（管理员端）
+- 创建 AssignmentScreen（裁判指派页面）
+  - 显示比赛信息
+  - 显示可用裁判列表（根据比赛时间筛选可用时间重叠的裁判）
+  - 裁判卡片（显示姓名、级别、偏好区域、可用时间）
+  - 选择按钮（为比赛指派该裁判）
+  - 已指派的裁判列表（显示当前已指派的裁判）
+- 创建 RefereeCard 组件（显示单个裁判信息）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4 章的 UI/UX 设计
+
+Restrictions:
+- 只有管理员可以看到这个页面
+- 必须显示裁判的可用时间信息
+- UI 必须支持中文
+- 列表使用 ListView.builder 进行优化
+- 选择裁判后显示确认对话框
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4 章）
+- Material Design 3 组件库
+- Flutter 性能优化最佳实践
+
+_Requirements:
+- US-009: 裁判指派
+- FR-005: 裁判指派功能
+
+Success:
+- 裁判指派页面正常显示
+- 管理员可以为比赛选择裁判
+- 可用时间筛选正确
+- UI 符合设计规范
+- 性能良好（列表流畅滚动）
+```
+
+---
+
+### 任务 1.15：裁判主页（查看比赛安排）
+
+**状态：** `[ ]`
+
+**描述：** 创建裁判端主页，显示被指派的比赛列表
+
+**相关文件：**
+- `lib/screens/referee/referee_home_screen.dart`
+- `lib/widgets/referee/assignment_card.dart`
+
+**需求引用：** US-004
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 创建裁判端主页
+- 创建 RefereeHomeScreen（裁判主页）
+  - 显示用户信息（头像、姓名）
+  - 显示待确认指派的数量（提示）
+  - 显示被指派的比赛列表（包括已确认、待确认、被拒绝的状态）
+  - 比赛卡片（显示比赛时间、地点、级别）
+  - 导航到个人资料、可用时间申报等页面
+- 创建 AssignmentCard 组件（显示单个比赛指派信息）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4.3 章的裁判端主页布局
+
+Restrictions:
+- 只显示当前登录裁判被指派的比赛
+- 必须区分不同状态（已确认/待确认/被拒绝）
+- UI 必须支持中文
+- 支持暗色模式和字体大小调节
+- 列表使用 ListView.builder 进行优化
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4.3 章）
+- Material Design 3 组件库
+- Flutter 性能优化最佳实践
+
+_Requirements:
+- US-004: 查看比赛安排
+
+Success:
+- 裁判主页正常显示
+- 正确显示被指派的比赛列表
+- 状态区分清晰
+- UI 符合设计规范
+- 性能良好（列表流畅滚动）
+```
+
+---
+
+### 任务 1.16：管理员主页
+
+**状态：** `[ ]`
+
+**描述：** 创建管理员端主页，显示比赛统计和列表
+
+**相关文件：**
+- `lib/screens/admin/admin_home_screen.dart`
+- `lib/widgets/admin/status_badge.dart`
+
+**需求引用：** US-006, US-010
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 创建管理员端主页
+- 创建 AdminHomeScreen（管理员主页）
+  - 统计卡片（总比赛数、待确认数、已完成数）
+  - 创建比赛按钮
+  - 比赛列表（显示所有比赛）
+  - 比赛状态标签（已确认/待确认/被拒绝/无人指派）
+  - 导航到比赛管理、裁判列表等页面
+- 创建 StatusBadge 组件（显示状态标签）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4.3 章的管理员端主页布局
+
+Restrictions:
+- 只有管理员可以看到这个页面
+- 统计数字必须实时更新
+- 状态标签必须用不同颜色区分
+- UI 必须支持中文
+- 列表使用 ListView.builder 进行优化
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4.3 章）
+- Material Design 3 组件库
+- Flutter 性能优化最佳实践
+
+_Requirements:
+- US-006: 管理员登录
+- US-010: 查看指派情况
+
+Success:
+- 管理员主页正常显示
+- 统计卡片正确显示
+- 比赛列表正确显示
+- 状态标签清晰
+- UI 符合设计规范
+- 性能良好（列表流畅滚动）
+```
+
+---
+
+## 迭代 2（交互优化）
+
+### 任务 2.1：裁判确认机制服务
+
+**状态：** `[ ]`
+
+**描述：** 实现裁判确认/拒绝指派的功能
+
+**相关文件：**
+- `lib/services/assignment_service.dart`（更新）
+- `lib/providers/assignment_provider.dart`（更新）
+
+**需求引用：** US-005, FR-006
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 后端集成工程师
+
+Task: 实现裁判确认机制服务
+- 在 AssignmentService 中添加确认指派方法（confirmAssignment）
+- 在 AssignmentService 中添加拒绝指派方法（rejectAssignment）
+- 更新指派状态（pending -> confirmed/rejected）
+- 更新 responded_at 时间戳
+- 确认后自动创建管理员通知（通过数据库触发器或应用层）
+- 参考设计文档第 3.2.5 章的 match_assignments 表结构
+
+Restrictions:
+- 裁判只能确认或拒绝自己被指派的比赛
+- 状态更新必须使用事务确保数据一致性
+- 确认后不能再次修改状态（或允许取消确认）
+
+_Leverage:
+- 设计文档：数据库设计章节（match_assignments 表）
+- 设计文档：数据库设计章节（触发器）
+- Supabase Flutter SDK 文档
+
+_Requirements:
+- US-005: 确认或拒绝指派
+- FR-006: 裁判确认机制
+
+Success:
+- 裁判可以确认或拒绝指派
+- 状态正确更新到数据库
+- 管理员收到确认通知
+- 错误处理完善
+```
+
+---
+
+### 任务 2.2：裁判确认页面
+
+**状态：** `[ ]`
+
+**描述：** 创建裁判查看指派详情并确认/拒绝的页面
+
+**相关文件：**
+- `lib/screens/referee/assignment_detail_screen.dart`
+- `lib/widgets/referee/assignment_card.dart`（更新）
+
+**需求引用：** US-005, FR-006
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 创建裁判确认页面
+- 创建 AssignmentDetailScreen（指派详情页面）
+  - 显示比赛详细信息（时间、地点、队伍、比赛类型）
+  - 显示指派信息（指派时间等）
+  - 确认按钮（如果状态为 pending）
+  - 拒绝按钮（如果状态为 pending）
+  - 状态显示（已确认/已拒绝）
+- 更新 AssignmentCard 组件，添加点击跳转到详情页
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4 章的 UI/UX 设计
+
+Restrictions:
+- 只能确认或拒绝状态为 pending 的指派
+- 确认前显示确认对话框
+- UI 必须支持中文
+- 操作后显示成功提示
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4 章）
+- Material Design 3 组件库
+
+_Requirements:
+- US-005: 确认或拒绝指派
+- FR-006: 裁判确认机制
+
+Success:
+- 指派详情页面正常显示
+- 裁判可以确认或拒绝指派
+- 状态正确更新
+- UI 符合设计规范
+```
+
+---
+
+### 任务 2.3：通知服务实现
+
+**状态：** `[ ]`
+
+**描述：** 实现应用内通知功能（获取、标记已读）
+
+**相关文件：**
+- `lib/services/notification_service.dart`
+- `lib/providers/notification_provider.dart`
+
+**需求引用：** US-005, US-011
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 后端集成工程师
+
+Task: 实现通知服务
+- 创建 NotificationService 类，封装通知操作
+- 实现获取用户通知列表（getNotifications）
+- 实现标记通知为已读（markAsRead）
+- 实现获取未读通知数量（getUnreadCount）
+- 创建 NotificationProvider（状态管理）
+- 实现轮询机制（应用打开时检查新通知）
+- 参考设计文档第 3.2.6 章的 notifications 表结构
+
+Restrictions:
+- MVP 阶段使用轮询（应用打开时检查）
+- 用户可以查看自己的所有通知
+- 通知必须标记为已读/未读
+- 必须处理错误情况
+
+_Leverage:
+- 设计文档：数据库设计章节（notifications 表）
+- Supabase Flutter SDK 文档
+- Flutter 定时器或轮询机制
+
+_Requirements:
+- US-005: 确认或拒绝指派（通知功能）
+- US-011: 接收确认反馈（通知功能）
+
+Success:
+- 用户可以查看通知列表
+- 未读通知数量正确显示
+- 通知可以标记为已读
+- 轮询机制正常工作
+```
+
+---
+
+### 任务 2.4：通知页面
+
+**状态：** `[ ]`
+
+**描述：** 创建通知列表页面
+
+**相关文件：**
+- `lib/screens/referee/notifications_screen.dart`（裁判端）
+- `lib/screens/admin/notifications_screen.dart`（管理员端）
+- `lib/widgets/common/notification_item.dart`
+
+**需求引用：** US-005, US-011
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 创建通知页面
+- 创建 NotificationsScreen（通知列表页面）
+  - 显示用户的所有通知列表
+  - 区分已读/未读（视觉标识）
+  - 点击通知查看详情（跳转到相关页面）
+  - 标记为已读功能
+  - 空状态提示（无通知时）
+- 创建 NotificationItem 组件（显示单个通知）
+- 裁判端和管理员端共享通知组件（或分别实现）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4 章的 UI/UX 设计
+
+Restrictions:
+- 未读通知必须有视觉标识（如加粗、背景色等）
+- 点击通知后自动标记为已读
+- UI 必须支持中文
+- 列表使用 ListView.builder 进行优化
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4 章）
+- Material Design 3 组件库
+- Flutter 性能优化最佳实践
+
+_Requirements:
+- US-005: 确认或拒绝指派（通知功能）
+- US-011: 接收确认反馈（通知功能）
+
+Success:
+- 通知页面正常显示
+- 通知列表正确显示
+- 已读/未读区分清晰
+- UI 符合设计规范
+- 性能良好（列表流畅滚动）
+```
+
+---
+
+### 任务 2.5：调度情况可视化（基础版）
+
+**状态：** `[ ]`
+
+**描述：** 实现基础的可视化（状态标签和统计数字）
+
+**相关文件：**
+- `lib/screens/admin/statistics_screen.dart`（可选，或在主页中实现）
+- `lib/widgets/admin/status_badge.dart`（更新）
+
+**需求引用：** US-010, FR-007
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 实现基础的可视化功能
+- 在管理员主页或统计页面显示比赛指派情况
+- 统计卡片（总比赛数、待确认数、已确认数、被拒绝数、无人指派数）
+- 状态标签（已确认/待确认/被拒绝/无人指派）- 不同颜色
+- 按状态筛选比赛（下拉菜单或标签筛选）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4 章的 UI/UX 设计
+
+Restrictions:
+- MVP 阶段：列表 + 标签 + 统计数字（不使用图表）
+- 状态标签必须用不同颜色区分
+- 统计数字必须实时更新
+- UI 必须支持中文
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4 章）
+- Material Design 3 组件库
+- Flutter 筛选功能实现
+
+_Requirements:
+- US-010: 查看指派情况
+- FR-007: 调度情况可视化
+
+Success:
+- 可视化功能正常显示
+- 统计数字正确
+- 状态筛选正常工作
+- UI 符合设计规范
+```
+
+---
+
+### 任务 2.6：筛选功能优化
+
+**状态：** `[ ]`
+
+**描述：** 实现按条件筛选裁判和比赛的功能
+
+**相关文件：**
+- `lib/screens/admin/referee_list_screen.dart`（更新）
+- `lib/screens/admin/match_list_screen.dart`（更新）
+- `lib/widgets/common/filter_bar.dart`
+
+**需求引用：** US-008, US-010
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 实现筛选功能优化
+- 在裁判列表页面添加筛选功能
+  - 按执法等级筛选
+  - 按偏好区域筛选
+  - 按可用时间筛选（可选）
+- 在比赛列表页面添加筛选功能
+  - 按状态筛选（已确认/待确认/被拒绝/无人指派）
+  - 按日期范围筛选
+- 创建 FilterBar 组件（通用的筛选栏）
+- 使用 Material Design 3 组件
+- 参考设计文档第 4.4 章的 UI/UX 设计
+
+Restrictions:
+- 筛选条件必须实时应用
+- 筛选状态必须保存（刷新后保留）
+- UI 必须支持中文
+- 筛选组件必须易于使用
+
+_Leverage:
+- 设计文档：UI/UX 设计章节（第 4.4 章）
+- Material Design 3 组件库
+- Flutter 筛选功能最佳实践
+
+_Requirements:
+- US-008: 查看裁判信息（筛选功能）
+- US-010: 查看指派情况（筛选功能）
+
+Success:
+- 筛选功能正常工作
+- 筛选条件正确应用
+- UI 符合设计规范
+- 用户体验良好
+```
+
+---
+
+## 迭代 3（增强功能）
+
+### 任务 3.1：推送通知集成
+
+**状态：** `[ ]`
+
+**描述：** 集成 FCM/APNs 推送通知
+
+**相关文件：**
+- `lib/services/push_notification_service.dart`
+- `lib/config/firebase_config.dart`
+- `pubspec.yaml`（添加 firebase_messaging 依赖）
+
+**需求引用：** 后续扩展设计（第 10.1 章）
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 移动端工程师
+
+Task: 集成推送通知功能
+- 配置 Firebase Cloud Messaging (FCM)
+- 配置 Apple Push Notification Service (APNs)
+- 创建 PushNotificationService 类
+- 实现注册设备 Token
+- 实现接收和处理推送通知
+- 实现点击通知跳转到相关页面
+- 参考设计文档第 10.1 章的推送通知设计
+
+Restrictions:
+- Android 和 iOS 都需要配置
+- 必须处理通知权限请求
+- 必须处理通知点击事件
+- 必须处理应用在前台/后台/关闭状态
+
+_Leverage:
+- 设计文档：后续扩展设计章节（第 10.1 章）
+- Firebase Cloud Messaging 文档
+- Flutter firebase_messaging 插件文档
+
+_Requirements:
+- 迭代 3 目标：实时推送通知
+
+Success:
+- 推送通知正常工作（Android 和 iOS）
+- 通知到达率 > 90%
+- 点击通知正确跳转
+- 权限处理完善
+```
+
+---
+
+### 任务 3.2：高级可视化（图表和日历）
+
+**状态：** `[ ]`
+
+**描述：** 实现图表可视化和日历视图
+
+**相关文件：**
+- `lib/screens/admin/statistics_screen.dart`（更新）
+- `lib/screens/admin/calendar_view_screen.dart`
+- `lib/widgets/admin/chart_widget.dart`
+- `pubspec.yaml`（添加 charts_flutter 依赖）
+
+**需求引用：** FR-007
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter UI 开发工程师
+
+Task: 实现高级可视化功能
+- 在统计页面添加图表（使用 charts_flutter）
+  - 比赛状态分布图（饼图或柱状图）
+  - 时间趋势图（折线图）
+- 创建日历视图页面（CalendarViewScreen）
+  - 显示比赛在日历上的分布
+  - 点击日期查看该日期的比赛列表
+- 创建 ChartWidget 组件（通用图表组件）
+- 使用 Material Design 3 组件
+- 参考设计文档第 10.2 章的可视化设计
+
+Restrictions:
+- 图表必须清晰易读
+- 日历视图必须支持月份切换
+- UI 必须支持中文
+- 图表数据必须实时更新
+
+_Leverage:
+- 设计文档：后续扩展设计章节（第 10.2 章）
+- charts_flutter 插件文档
+- Flutter 日历组件
+
+_Requirements:
+- FR-007: 调度情况可视化（高级版）
+
+Success:
+- 图表正常显示
+- 日历视图正常工作
+- 数据可视化清晰
+- UI 符合设计规范
+```
+
+---
+
+### 任务 3.3：智能匹配推荐算法
+
+**状态：** `[ ]`
+
+**描述：** 实现智能匹配推荐算法（区域匹配、级别匹配）
+
+**相关文件：**
+- `lib/services/match_service.dart`（更新）
+- `lib/utils/matching_algorithm.dart`
+
+**需求引用：** FR-005（后期优化）
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 算法工程师
+
+Task: 实现智能匹配推荐算法
+- 创建匹配算法工具类（MatchingAlgorithm）
+- 实现区域匹配（偏好区域匹配）
+- 实现级别匹配（比赛类型 vs 裁判等级）
+- 实现时间冲突检测
+- 实现综合评分算法（多个因素加权）
+- 在 AssignmentService 中集成推荐算法
+- 参考设计文档第 10.3 章的智能匹配算法设计
+
+Restrictions:
+- 匹配算法必须准确（准确率 > 80%）
+- 必须考虑多个因素（区域、级别、时间）
+- 算法性能必须良好（响应时间 < 1 秒）
+- 必须处理边界情况（无匹配结果）
+
+_Leverage:
+- 设计文档：后续扩展设计章节（第 10.3 章）
+- 匹配算法最佳实践
+
+_Requirements:
+- FR-005: 裁判指派功能（智能推荐）
+
+Success:
+- 匹配算法正常工作
+- 推荐准确率 > 80%
+- 性能良好（响应时间 < 1 秒）
+- 边界情况处理完善
+```
+
+---
+
+### 任务 3.4：操作日志记录
+
+**状态：** `[ ]`
+
+**描述：** 实现登录和操作日志记录功能
+
+**相关文件：**
+- `lib/services/audit_service.dart`
+- `lib/models/audit_log.dart`
+- `database/audit_logs.sql`（创建表）
+
+**需求引用：** FR-008
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 后端集成工程师
+
+Task: 实现操作日志记录功能
+- 创建 audit_logs 表（如果尚未创建）
+- 创建 AuditLog 模型
+- 创建 AuditService 类，封装日志记录操作
+- 记录用户登录日志
+- 记录敏感操作日志（创建比赛、指派裁判、确认指派等）
+- 在相关服务中调用日志记录
+- 参考设计文档第 3.2.7 章的 audit_logs 表结构
+
+Restrictions:
+- 只有管理员可以查看日志
+- 日志必须包含时间戳、用户、操作类型、详细信息
+- 日志记录不能影响主业务性能（异步记录）
+- 必须保护用户隐私（不记录敏感数据）
+
+_Leverage:
+- 设计文档：数据库设计章节（audit_logs 表）
+- 日志记录最佳实践
+
+_Requirements:
+- FR-008: 登录与操作日志记录
+
+Success:
+- 日志记录正常工作
+- 登录日志正确记录
+- 操作日志完整记录
+- 管理员可以查看日志
+- 性能影响最小
+```
+
+---
+
+### 任务 3.5：数据导出功能
+
+**状态：** `[ ]`
+
+**描述：** 实现管理员导出 Excel 功能
+
+**相关文件：**
+- `lib/services/export_service.dart`
+- `lib/screens/admin/export_screen.dart`
+- `pubspec.yaml`（添加 excel 依赖）
+
+**需求引用：** 后续扩展设计（第 10.2 章）
+
+**_Prompt：**
+```
+Implement the task for spec referee-app, first run spec-workflow-guide to get the workflow guide then implement the task:
+
+Role: Flutter 开发工程师
+
+Task: 实现数据导出功能
+- 创建 ExportService 类，封装导出操作
+- 实现导出比赛列表（Excel 格式）
+- 实现导出裁判指派情况（Excel 格式）
+- 创建导出页面（ExportScreen）- 选择导出内容和格式
+- 使用文件分享功能（share_plus 插件）
+- 参考设计文档第 10.2 章的数据导出设计
+
+Restrictions:
+- 只有管理员可以导出数据
+- 导出格式必须为 Excel (xlsx)
+- 导出文件必须包含完整的表头和格式
+- 必须处理大量数据（分页或流式导出）
+
+_Leverage:
+- 设计文档：后续扩展设计章节（第 10.2 章）
+- excel 插件文档
+- Flutter 文件分享功能
+
+_Requirements:
+- 后续扩展需求：数据导出功能
+
+Success:
+- 导出功能正常工作
+- Excel 文件格式正确
+- 导出内容完整准确
+- 用户体验良好
+```
+
+---
+
+## 任务总结
+
+**迭代 1（MVP 核心功能）：** 16 个任务
+**迭代 2（交互优化）：** 6 个任务
+**迭代 3（增强功能）：** 5 个任务
+
+**总计：** 27 个任务
+
+---
+
+**文档版本：** 1.0  
+**最后更新：** 2025-11-21  
+**基于需求文档版本：** 1.1  
+**基于设计文档版本：** 1.0
+

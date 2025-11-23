@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# Referee App 启动脚本（示例）
+# 使用编译时参数配置 Supabase
+# 
+# 使用方法：
+# 1. 复制此文件为 start.sh
+# 2. 填入您的 Supabase URL 和 Key
+# 3. 运行 ./start.sh
+
+echo "=========================================="
+echo "启动 Referee App"
+echo "=========================================="
+echo ""
+
+# ==========================================
+# 🔧 在这里配置您的 Supabase 信息
+# ==========================================
+
+# Supabase 项目 URL（必需）
+# 在 Supabase Dashboard → Settings → API → Project URL
+SUPABASE_URL="${SUPABASE_URL:-https://your-project-id.supabase.co}"
+
+# Supabase 匿名 Key（必需）
+# 在 Supabase Dashboard → Settings → API → anon public key
+SUPABASE_ANON_KEY="${SUPABASE_ANON_KEY:-your-anon-key-here}"
+
+# ==========================================
+# 启动应用
+# ==========================================
+
+echo "使用配置:"
+echo "  URL: $SUPABASE_URL"
+echo "  Key: ${SUPABASE_ANON_KEY:0:20}..." # 只显示前20个字符
+echo ""
+echo "正在启动应用..."
+echo ""
+
+flutter run \
+  --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+  --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
+
